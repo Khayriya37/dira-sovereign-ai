@@ -1,0 +1,119 @@
+{
+  "seed": 42,
+  "count": 80,
+  "strategies": [
+    {
+      "mode": "rule",
+      "model": "Fixed threshold rules (deterministic, no AI inference)",
+      "accuracy": 52.5,
+      "precision": 49.15,
+      "recall": 78.38,
+      "false_positives": 30,
+      "fpr": 69.77,
+      "runtime_ms": 144.601,
+      "peak_memory_kb": 940.994,
+      "explanation_quality": 86.44,
+      "explanation_rubric": {
+        "score": 86.44,
+        "cases_assessed": 59,
+        "criteria": {
+          "grounded_ids": 100.0,
+          "traceable_fields": 100.0,
+          "corroboration": 100.0,
+          "alternative": 100.0,
+          "context": 5.08,
+          "uncertainty": 100.0,
+          "human_review": 100.0
+        },
+        "limitation": "Equal-weight mechanical completeness check on flagged cases only; not independent human judgement, explanation fidelity or real-world effectiveness."
+      },
+      "confusion_matrix": {
+        "tp": 29,
+        "tn": 13,
+        "fp": 30,
+        "fn": 8
+      },
+      "flagged": 59
+    },
+    {
+      "mode": "single",
+      "model": "Single evidence-scoring pipeline (deterministic, no AI inference)",
+      "accuracy": 78.75,
+      "precision": 76.32,
+      "recall": 78.38,
+      "false_positives": 9,
+      "fpr": 20.93,
+      "runtime_ms": 111.464,
+      "peak_memory_kb": 831.78,
+      "explanation_quality": 86.47,
+      "explanation_rubric": {
+        "score": 86.47,
+        "cases_assessed": 38,
+        "criteria": {
+          "grounded_ids": 100.0,
+          "traceable_fields": 100.0,
+          "corroboration": 100.0,
+          "alternative": 100.0,
+          "context": 5.26,
+          "uncertainty": 100.0,
+          "human_review": 100.0
+        },
+        "limitation": "Equal-weight mechanical completeness check on flagged cases only; not independent human judgement, explanation fidelity or real-world effectiveness."
+      },
+      "confusion_matrix": {
+        "tp": 29,
+        "tn": 34,
+        "fp": 9,
+        "fn": 8
+      },
+      "flagged": 38
+    },
+    {
+      "mode": "multi",
+      "model": "Restricted multi-role evidence workflow (deterministic, no AI inference)",
+      "accuracy": 87.5,
+      "precision": 84.62,
+      "recall": 89.19,
+      "false_positives": 6,
+      "fpr": 13.95,
+      "runtime_ms": 117.495,
+      "peak_memory_kb": 869.941,
+      "explanation_quality": 100.0,
+      "explanation_rubric": {
+        "score": 100.0,
+        "cases_assessed": 39,
+        "criteria": {
+          "grounded_ids": 100.0,
+          "traceable_fields": 100.0,
+          "corroboration": 100.0,
+          "alternative": 100.0,
+          "context": 100.0,
+          "uncertainty": 100.0,
+          "human_review": 100.0
+        },
+        "limitation": "Equal-weight mechanical completeness check on flagged cases only; not independent human judgement, explanation fidelity or real-world effectiveness."
+      },
+      "confusion_matrix": {
+        "tp": 33,
+        "tn": 37,
+        "fp": 6,
+        "fn": 4
+      },
+      "flagged": 39
+    }
+  ],
+  "truth_distribution": {
+    "positive": 37,
+    "negative": 43
+  },
+  "engine_version": "1.0.0",
+  "ai_enabled": false,
+  "methodology": "Same seeded synthetic evaluation cases for all three fixed strategies. Labels kept out of predictors; post-analysis confusion matrix. Runtime measured with perf_counter and allocation peak with tracemalloc; both machine-dependent. Undefined metric denominators return null.",
+  "limitations": [
+    "Synthetic labels and overlapping event-pattern generator are assumptions, not a representative real security corpus.",
+    "No learned AI model, optimisation or calibrated probability. These fixed deterministic strategies were not independently validated.",
+    "Runtime/memory are Python analysis costs, not system-wide RSS, GPU use or hardware-independent timing.",
+    "Explanation quality is a structural completeness rubric for flagged cases, not an expert judgement of correctness.",
+    "Different seeds may produce different outcomes. More flagged cases do not automatically imply better performance."
+  ]
+}

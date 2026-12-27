@@ -1,0 +1,4 @@
+# Environment assessment — 27 December 2026
+Personal Windows machine: 12 logical CPU threads, 15.9 GB RAM, NVIDIA GeForce GTX 1650 (4,096 MiB VRAM), about 709 GB free disk at inspection. Python 3.12.1, Node 24.14.1, Git 2.45.2 and GitHub CLI available; NumPy and pandas importable. FastAPI/uvicorn, torch, transformers, llama_cpp, Ollama Python package, psutil, bcrypt and cryptography not installed in the inspected Python environment. No usable local inference model was verified. No packages/models installed; no subscriptions/API credit assumptions.
+
+A deterministic Python standard-library backend and offline HTML/CSS/JS were selected. Current compute requirements are modest. A future local model adapter is only an interface; model sizing, licensing, quantization, RAM/VRAM, storage and offline provenance must be evaluated before installing anything. A 4 GB GPU is restrictive for larger models, and CPU inference may be slower. No model download or paid API.
