@@ -2,14 +2,14 @@
 from __future__ import annotations
 import argparse,datetime as dt,json,os,sqlite3,sys,time,uuid,webbrowser,threading,shutil,platform
 from pathlib import Path
-from http.server import HTTPServer,BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit,parse_qs
 from analysis import dataset,analyse,benchmark
 from security import SecurityStore,redact
 from resilience import default_services,simulate_recovery
 ROOT=Path(__file__).resolve().parent
-VERSION="0.1.0"
+VERSION="0.1.1"
 PERMS=("view","analyse","benchmark","resilience","review","manage","audit","retention")
 def now():return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 def js(v):return json.dumps(v,ensure_ascii=False,allow_nan=False,separators=(",",":"))
@@ -22,7 +22,7 @@ def text(v,limit=1000):
 class Workspace:
     def __init__(self,path):
         self.path=path;self.started=time.monotonic()
-        self.db=sqlite3.connect(path,timeout=15);self.db.row_factory=sqlite3.Row
+        self.db=sqlite3.connect(path,timeout=15,check_same_thread=False);self.db.row_factory=sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
         self.auth=SecurityStore(self.db)
         self.db.executescript("""
@@ -116,7 +116,11 @@ class Handler(BaseHTTPRequestHandler):
         if cookie:self.send_header("Set-Cookie",cookie)
         self.end_headers();self.wfile.write(body)
     def out(self,status,data,cookie=None):self.send(status,js(data).encode("utf-8"),"application/json; charset=utf-8",cookie)
+    def setup(self):
+        super().setup();self.connection.settimeout(10)
     def do_GET(self):
+        with self.server.request_lock:self._get()
+    def _get(self):
         if not self.allowed():return self.out(403,{"error":"Local access only."})
         w=self.server.ws;url=urlsplit(self.path);q=parse_qs(url.query)
         try:
@@ -140,6 +144,8 @@ class Handler(BaseHTTPRequestHandler):
         except PermissionError:return self.out(403,{"error":"This role does not have permission."})
         except (ValueError,KeyError,TypeError) as e:return self.out(400,{"error":str(e)[:280]})
     def do_POST(self):
+        with self.server.request_lock:self._post()
+    def _post(self):
         if not self.allowed() or self.headers.get("X-Dira-Request")!="local":return self.out(403,{"error":"Local application request required."})
         w=self.server.ws;path=urlsplit(self.path).path
         try:
@@ -175,7 +181,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError,KeyError,TypeError,OverflowError) as e:return self.out(400,{"error":str(e)[:300]})
         except Exception:return self.out(500,{"error":"Local operation failed. No external request was made."})
 def make_server(port,path,testing=False):
-    s=HTTPServer(("127.0.0.1",port),Handler);s.test=testing;s.ws=Workspace(path);return s
+    s=ThreadingHTTPServer(("127.0.0.1",port),Handler);s.request_lock=threading.RLock();s.test=testing;s.ws=Workspace(path);return s
 def main():
     p=argparse.ArgumentParser(description="DIR'A local sovereign security research prototype");p.add_argument("--port",type=int,default=8780);p.add_argument("--test-server",action="store_true");p.add_argument("--no-open",action="store_true");p.add_argument("--data-dir",type=Path);args=p.parse_args()
     root=args.data_dir or Path(os.environ.get("LOCALAPPDATA",str(Path.home()/".local"/"share")))/"DiraResearch"
